@@ -21,20 +21,11 @@ imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: "gslb-operator"
 
-# This section builds out the service account more information can be found here: https://kubernetes.io/docs/concepts/security/service-accounts/
-serviceAccount:
-  # Specifies whether a service account should be created
-  create: true
-  # Automatically mount a ServiceAccount's API credentials?
-  automount: true
-  # Annotations to add to the service account
-  annotations: {}
-  # The name of the service account to use.
-  # If not set and create is true, a name is generated using the fullname template
-  name: "sa-gslb-operator"
-
 rbac:
   create: true
+
+labels: {}
+selectorLabels: {}
 
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
@@ -128,14 +119,6 @@ resources:
 #    path: /
 #    port: http
 
-# This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
-autoscaling:
-  enabled: false
-  minReplicas: 1
-  maxReplicas: 1
-  targetCPUUtilizationPercentage: 60
-  targetMemoryUtilizationPercentage: 60
-
 # Additional volumes on the output Deployment definition.
 # Additional volumes on the output Deployment definition.
 volumes:
@@ -177,13 +160,15 @@ tolerations: []
 affinity: {}
 
 settings:
-  env: ""
   sandbox: sandbox.lua
   port: :3000
   trusted_prefixes: []
   poll_interval: 1m
   vk_addr: ""
   dnsdist_servers: ./secrets/GSLB_DNSDIST_SERVERS
+
+env: ""
+logLevel: ""
 
 vault:
   enable: true
@@ -214,10 +199,21 @@ api:
 
 split_dns:
   enabled: true
+  # Default view for split DNS
+  defaultView: ""
+  # List of DNS views available
+  views: []
 
 gslb:
+  # GSLB status monitoring
   status:
     enabled: false
+  # Zone configuration
+  zone: ""
+  # Nameserver configuration
+  nameserver: ""
+  # Data center identifier
+  datacenter: ""
 
 mq:
   enabled: false
