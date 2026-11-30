@@ -24,15 +24,27 @@ fullnameOverride: "gslb-operator"
 rbac:
   create: true
 
-labels: {}
-selectorLabels: {}
+labels:
+  app.kubernetes.io/instance: ""
+  app.kubernetes.io/managed-by: ""
+  app.kubernetes.io/name: ""
+  app.kubernetes.io/version: ""
+
+# Selector labels are used by Services and NetworkPolicies to identify and route to pods.
+# Keep these minimal and stable as they form the basis of pod discovery.
+selectorLabels:
+  app: gslb-operator
+  component: operator
 
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
 # This is for setting Kubernetes Labels to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-podLabels: {}
+podLabels:
+  prometheus: "true"
+  metrics-enabled: "true"  
+  managed-by: "helm"
 
 podSecurityContext:
   fsGroup: 2000
@@ -192,6 +204,11 @@ vault:
       property: mq-pass
     - secretKey: MQ_USER
       property: mq-user
+
+# External Secrets Operator configuration
+secretStore:
+  name: ""  # Name of the SecretStore resource (e.g., vault-backend)
+  kind: ""  # Kind of secret store (e.g., SecretStore, ClusterSecretStore)
 
 api:
   test:

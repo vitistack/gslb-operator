@@ -1,14 +1,11 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.fullNameOverride }}-{{ .Values.env | default "unknown" }}
+  name: {{ .Values.fullnameOverride }}-{{ .Values.env | default "unknown" }}
   namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
     {{- range $key, $value := .Values.labels }}
     {{ $key }}: {{ $value }}
-    {{- end }}
-    {{- if .Values.environment }}
-    environment: {{ .Values.environment }}
     {{- end }}
 
 data:

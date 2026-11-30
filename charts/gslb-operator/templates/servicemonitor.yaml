@@ -2,7 +2,7 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ .Values.fullNameOverride  }}-monitor-{{ .Values.env | default "unknown" }}
+  name: {{ .Values.fullnameOverride  }}-monitor-{{ .Values.env | default "unknown" }}
   labels:
     {{- range $key, $value := .Values.labels }}
     {{ $key }}: {{ $value }}

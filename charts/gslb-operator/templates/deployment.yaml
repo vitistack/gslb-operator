@@ -1,14 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.fullNameOverride  }}-{{ .Values.env | default "unknown"}}
+  name: {{ .Values.fullnameOverride  }}-{{ .Values.env | default "unknown"}}
   namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
     {{- range $key, $value := .Values.labels }}
     {{ $key }}: {{ $value }}
-    {{- end }}
-    {{- if .Values.env }}
-    environment: {{ .Values.env }}
     {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
@@ -27,9 +24,11 @@ spec:
         {{- range $key, $value := .Values.labels }}
         {{ $key }}: {{ $value }}
         {{- end }}
-        {{- if .Values.env }}
-        environment: {{ .Values.env }}
+        # Selector labels (required for Service discovery and NetworkPolicy matching)
+        {{- range $key, $value := .Values.selectorLabels }}
+        {{ $key }}: {{ $value }}
         {{- end }}
+        # Additional pod labels for monitoring and metadata
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -38,7 +37,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      # serviceAccountName: {{ include "gslb-operator.serviceAccountName" . }}
+      {{- /* serviceAccountName: include "gslb-operator.serviceAccountName" . */ -}}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -74,17 +73,17 @@ spec:
       volumes:
         - name: secrets
           secret:
-          secretName: {{ .Values.fullNameOverride }}-external-secret-{{ .Values.env | default "unknown" }}
+          secretName: {{ .Values.fullnameOverride }}-external-secret-{{ .Values.env | default "unknown" }}
           optional: false
         - name: config
           configMap:
-            name: {{ .Values.fullNameOverride }}-config-{{ .Values.env | default "unknown" }}
+            name: {{ .Values.fullnameOverride }}-config-{{ .Values.env | default "unknown" }}
             items:
               - key: config.yaml
                 path: config.yaml
         - name: policy
           configMap:
-            name: {{ .Values.fullNameOverride }}-policy-roles-{{ .Values.env | default "unknown" }}
+            name: {{ .Values.fullnameOverride }}-policy-roles-{{ .Values.env | default "unknown" }}
             items:
               - key: policy.yaml
                 path: policy.yaml

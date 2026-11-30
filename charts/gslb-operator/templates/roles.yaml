@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.fullNameOverride }}-policy-roles-{{ .Values.env | default "unknown" }}
+  name: {{ .Values.fullnameOverride }}-policy-roles-{{ .Values.env | default "unknown" }}
 data:
   policy.yaml: |
     roles:
