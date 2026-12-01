@@ -1,17 +1,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "gslb-operator.fullname" . }}
-  
+  name: {{ .Values.fullnameOverride  }}-{{ .Values.env | default "unknown"}}
+  namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
-    {{- include "gslb-operator.labels" . | nindent 4 }}
+    {{- range $key, $value := .Values.labels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
 spec:
-  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
-  {{- end }}
   selector:
     matchLabels:
-      {{- include "gslb-operator.selectorLabels" . | nindent 6 }}
+      {{- range $key, $value := .Values.selectorLabels }}
+      {{ $key }}: {{ $value }}
+      {{- end}}
   template:
     metadata:
       {{- with .Values.podAnnotations }}
@@ -19,7 +21,14 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- include "gslb-operator.labels" . | nindent 8 }}
+        {{- range $key, $value := .Values.labels }}
+        {{ $key }}: {{ $value }}
+        {{- end }}
+        # Selector labels (required for Service discovery and NetworkPolicy matching)
+        {{- range $key, $value := .Values.selectorLabels }}
+        {{ $key }}: {{ $value }}
+        {{- end }}
+        # Additional pod labels for monitoring and metadata
         {{- with .Values.podLabels }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
@@ -28,7 +37,7 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      serviceAccountName: {{ include "gslb-operator.serviceAccountName" . }}
+      {{- /* serviceAccountName: include "gslb-operator.serviceAccountName" . */ -}}
       {{- with .Values.podSecurityContext }}
       securityContext:
         {{- toYaml . | nindent 8 }}
@@ -41,9 +50,6 @@ spec:
           {{- end }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          envFrom:
-            - configMapRef:
-                name: gslb-operator-config
           ports:
             - name: http
               containerPort: {{ trimPrefix ":" .Values.settings.port }}
@@ -64,10 +70,23 @@ spec:
           volumeMounts:
             {{- toYaml . | nindent 12 }}
           {{- end }}
-      {{- with .Values.volumes }}
       volumes:
-        {{- toYaml . | nindent 8 }}
-      {{- end }}
+        - name: secrets
+          secret:
+            secretName: {{ .Values.fullnameOverride }}-external-secret-{{ .Values.env | default "unknown" }}
+            optional: {{ not .Values.vault.enable }}
+        - name: config
+          configMap:
+            name: {{ .Values.fullnameOverride }}-config-{{ .Values.env | default "unknown" }}
+            items:
+              - key: config.yaml
+                path: config.yaml
+        - name: policy
+          configMap:
+            name: {{ .Values.fullnameOverride }}-policy-roles-{{ .Values.env | default "unknown" }}
+            items:
+              - key: policy.yaml
+                path: policy.yaml
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

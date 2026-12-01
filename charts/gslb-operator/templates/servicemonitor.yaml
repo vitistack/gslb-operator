@@ -2,16 +2,20 @@
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
-  name: {{ include "gslb-operator.fullname" . }}
+  name: {{ .Values.fullnameOverride  }}-monitor-{{ .Values.env | default "unknown" }}
   labels:
-    {{- include "gslb-operator.labels" . | nindent 4 }}
-    {{- with .Values.serviceMonitor.labels }}
-    {{- toYaml . | nindent 4 }}
+    {{- range $key, $value := .Values.labels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
+    {{- if .Values.env }}
+    environment: {{ .Values.env }}
     {{- end }}
 spec:
   selector:
     matchLabels:
-      {{- include "gslb-operator.selectorLabels" . | nindent 6 }}
+      {{- range $key, $value := .Values.selectorLabels }}
+      {{ $key }}: {{ $value }}
+      {{- end }}
   endpoints:
     - port: port
       path: {{ .Values.metrics.path }}

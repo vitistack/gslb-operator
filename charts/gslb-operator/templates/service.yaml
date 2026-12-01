@@ -2,9 +2,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "gslb-operator.fullname" . }}-service
+  name: {{ .Values.fullnameOverride  }}-service-{{ .Values.env | default "unknown" }}
   labels:
-    {{- include "gslb-operator.labels" . | nindent 4 }}
+    {{- range $key, $value := .Values.labels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
+    {{- range $key, $value := .Values.selectorLabels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
 spec:
   type: {{ .Values.service.type }}
   {{- if or (eq .Values.service.type "NodePort") (eq .Values.service.type "LoadBalancer") }}
@@ -16,5 +21,7 @@ spec:
       protocol: TCP
       name: port
   selector:
-    {{- include "gslb-operator.selectorLabels" . | nindent 4 }}
+    {{- range $key, $value := .Values.selectorLabels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
 {{- end }}
