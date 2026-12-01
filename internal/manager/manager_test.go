@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/vitistack/gslb-operator/internal/config"
+	"github.com/vitistack/gslb-operator/internal/dns/update"
 	"github.com/vitistack/gslb-operator/internal/model"
 	"github.com/vitistack/gslb-operator/internal/service"
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
@@ -253,6 +254,68 @@ func TestServicesManager_updateService(t *testing.T) {
 				t.Fatal("scheduled service changed pointer after update")
 			}
 		})
+	}
+}
+
+func TestServicesManager_healthChangeAfterRemoval(t *testing.T) {
+	sm := NewManager(WithDryRun(true))
+	sm.DNSCreate = func(...update.Record) error { return nil }
+	sm.DNSDelete = func(string, ...string) error { return nil }
+
+	preferredCfg := genericGSLBConfig
+	preferredCfg.ServiceID = "preferred"
+	preferredCfg.Interval = timesutil.Duration(5 * time.Second)
+	preferredCfg.FailureThreshold = 1
+
+	fallbackCfg := preferredCfg
+	fallbackCfg.ServiceID = "fallback"
+	fallbackCfg.Priority = 2
+
+	preferred, err := sm.RegisterService(preferredCfg)
+	if err != nil {
+		t.Fatalf("failed to register preferred: %s", err)
+	}
+	fallback, err := sm.RegisterService(fallbackCfg)
+	if err != nil {
+		t.Fatalf("failed to register fallback: %s", err)
+	}
+
+	// capture events instead of sending them to the (unstarted) handler, so delivery order is controlled
+	var queued []*service.HealthChangeEvent
+	for _, svc := range []*service.Service{preferred, fallback} {
+		svc.SetHealthChangeCallback(func(e *service.HealthChangeEvent) { queued = append(queued, e) })
+		svc.SetFailureCountCallback(func(*model.GSLBService) {})
+	}
+
+	// fallback becomes active, demoting the preferred member onto the fallback's slower interval
+	fallback.OnSuccess()
+	sm.ServiceHealthChangeCallback(queued[0])
+	slowInterval := preferred.ScheduledInterval
+	if slowInterval <= preferred.GetBaseInterval() {
+		t.Fatalf("expected preferred on a slower interval than %s, got %s", preferred.GetBaseInterval(), slowInterval)
+	}
+
+	// preferred recovers, but its event is still queued when it gets removed
+	preferred.OnSuccess()
+	recovered := queued[1]
+	if err := sm.RemoveService(preferred.GetID()); err != nil {
+		t.Fatalf("failed to remove preferred: %s", err)
+	}
+	if _, ok := sm.schedulers[slowInterval]; ok {
+		t.Fatalf("expected scheduler for %s to be deleted with its last service", slowInterval)
+	}
+
+	sm.ServiceHealthChangeCallback(recovered) // panicked on the deleted scheduler before the fix
+
+	if active := sm.GetActiveForMemberOf(preferredCfg.MemberOf); active != fallback {
+		t.Errorf("expected fallback to remain active, got %v", active)
+	}
+	persisted, err := sm.svcGroupRepo.Read(preferredCfg.MemberOf)
+	if err != nil {
+		t.Fatalf("failed to read persisted group: %s", err)
+	}
+	if _, ok := persisted.Members[preferred.GetID()]; ok {
+		t.Error("removed member was re-persisted by its stale health-change event")
 	}
 }
 

@@ -793,6 +793,15 @@ func (sm *ServicesManager) ServiceHealthChangeCallback(event *service.HealthChan
 		bslog.Info("service unhealthy", slog.Any("service", event.Svc), slog.String("reason", event.Err.Error()))
 	}
 
+	// held for the whole update so RemoveService cannot interleave: events queued before a removal
+	// must not re-persist the member or promote it onto a scheduler that has since been deleted
+	sm.mutex.Lock()
+	defer sm.mutex.Unlock()
+	if _, _, registered := sm.scheduledServices.Search(event.Svc.GetID()); registered != event.Svc {
+		bslog.Debug("dropping health-change for removed service", slog.Any("service", event.Svc))
+		return
+	}
+
 	sm.serviceGroups.With(event.Svc.GetMemberOf(), func(sg group.ServiceGroup, unlock group.GroupUnlocker) {
 		if err := sm.svcGroupRepo.UpdateMember(event.Svc.GetMemberOf(), *event.Svc.GSLBService()); err != nil {
 			bslog.Error(
