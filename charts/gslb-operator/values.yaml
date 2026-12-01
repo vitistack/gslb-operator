@@ -24,11 +24,13 @@ fullnameOverride: "gslb-operator"
 rbac:
   create: true
 
+# Common labels applied to all resources
+# These follow Kubernetes recommended labels: https://kubernetes.io/docs/concepts/overview/working-with-objects/common-labels/
 labels:
-  app.kubernetes.io/instance: ""
-  app.kubernetes.io/managed-by: ""
-  app.kubernetes.io/name: ""
-  app.kubernetes.io/version: ""
+  app.kubernetes.io/name: gslb-operator
+  app.kubernetes.io/instance: ""  # Defaults to release name via helper
+  app.kubernetes.io/managed-by: ""  # Defaults to Helm via helper
+  app.kubernetes.io/version: ""  # Defaults to chart version via helper
 
 # Selector labels are used by Services and NetworkPolicies to identify and route to pods.
 # Keep these minimal and stable as they form the basis of pod discovery.

@@ -4,9 +4,7 @@ kind: ServiceMonitor
 metadata:
   name: {{ .Values.fullnameOverride  }}-monitor-{{ .Values.env | default "unknown" }}
   labels:
-    {{- range $key, $value := .Values.labels }}
-    {{ $key }}: {{ $value }}
-    {{- end }}
+    {{- include "gslb-operator.labels" . | nindent 4 }}
     {{- if .Values.env }}
     environment: {{ .Values.env }}
     {{- end }}

@@ -4,9 +4,7 @@ metadata:
   name: {{ .Values.fullnameOverride }}-config-{{ .Values.env | default "unknown" }}
   namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
-    {{- range $key, $value := .Values.labels }}
-    {{ $key }}: {{ $value }}
-    {{- end }}
+    {{- include "gslb-operator.labels" . | nindent 4 }}
 
 data:
   config.yaml: |
