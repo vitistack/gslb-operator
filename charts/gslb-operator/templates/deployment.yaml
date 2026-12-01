@@ -4,8 +4,13 @@ metadata:
   name: {{ .Values.fullnameOverride  }}-{{ .Values.env | default "unknown"}}
   namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
-    {{- range $key, $value := .Values.labels }}
+    {{- include "gslb-operator.labels" . | nindent 4 }}
+    {{- with .Values.labels }}
+    {{- range $key, $value := . }}
+    {{- if and $value (ne $key "app.kubernetes.io/instance") (ne $key "app.kubernetes.io/managed-by") (ne $key "app.kubernetes.io/version") }}
     {{ $key }}: {{ $value }}
+    {{- end }}
+    {{- end }}
     {{- end }}
 spec:
   replicas: {{ .Values.replicaCount }}
@@ -21,8 +26,13 @@ spec:
         {{- toYaml . | nindent 8 }}
       {{- end }}
       labels:
-        {{- range $key, $value := .Values.labels }}
+        {{- include "gslb-operator.labels" . | nindent 8 }}
+        {{- with .Values.labels }}
+        {{- range $key, $value := . }}
+        {{- if and $value (ne $key "app.kubernetes.io/instance") (ne $key "app.kubernetes.io/managed-by") (ne $key "app.kubernetes.io/version") }}
         {{ $key }}: {{ $value }}
+        {{- end }}
+        {{- end }}
         {{- end }}
         # Selector labels (required for Service discovery and NetworkPolicy matching)
         {{- range $key, $value := .Values.selectorLabels }}
