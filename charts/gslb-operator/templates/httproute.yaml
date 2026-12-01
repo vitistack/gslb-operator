@@ -7,9 +7,7 @@ metadata:
   name: {{ $fullName }}-httproute
   namespace: {{ .Values.namespace | default .Release.namespace }}
   labels:
-    {{- range $key, $value := .Values.labels }}
-    {{ $key }}: {{ $value }}
-    {{- end }}
+    {{- include "gslb-operator.labels" . | nindent 4 }}
   {{- with .Values.httpRoute.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}

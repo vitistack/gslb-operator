@@ -4,8 +4,13 @@ kind: Service
 metadata:
   name: {{ .Values.fullnameOverride  }}-service-{{ .Values.env | default "unknown" }}
   labels:
-    {{- range $key, $value := .Values.labels }}
+    {{- include "gslb-operator.labels" . | nindent 4 }}
+    {{- with .Values.labels }}
+    {{- range $key, $value := . }}
+    {{- if and $value (ne $key "app.kubernetes.io/instance") (ne $key "app.kubernetes.io/managed-by") (ne $key "app.kubernetes.io/version") }}
     {{ $key }}: {{ $value }}
+    {{- end }}
+    {{- end }}
     {{- end }}
     {{- range $key, $value := .Values.selectorLabels }}
     {{ $key }}: {{ $value }}
