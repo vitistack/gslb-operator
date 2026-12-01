@@ -259,6 +259,7 @@ func TestServicesManager_updateService(t *testing.T) {
 
 func TestServicesManager_healthChangeAfterRemoval(t *testing.T) {
 	sm := NewManager(WithDryRun(true))
+	t.Cleanup(sm.Stop)
 	sm.DNSCreate = func(...update.Record) error { return nil }
 	sm.DNSDelete = func(string, ...string) error { return nil }
 
