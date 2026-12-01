@@ -168,7 +168,7 @@ func (sm *ServicesManager) ColdStart(configs []model.GSLBConfig) {
 			continue
 		}
 
-		sm.serviceGroups.Create(cfg.MemberOf, func(sg group.ServiceGroup) {
+		created := sm.serviceGroups.Create(cfg.MemberOf, func(sg group.ServiceGroup) {
 			sg.SetOnPromotion(func(sg group.ServiceGroup, view string) {
 				touched[cfg.MemberOf+"|"+view] = touchedView{sg, view}
 			})
@@ -188,6 +188,9 @@ func (sm *ServicesManager) ColdStart(configs []model.GSLBConfig) {
 				}
 			}
 		})
+		if created {
+			serviceGroups.Inc()
+		}
 
 		sm.serviceGroups.With(cfg.MemberOf, func(sg group.ServiceGroup, unlock group.GroupUnlocker) {
 			sg.RegisterMember(newService)
@@ -375,8 +378,9 @@ func (sm *ServicesManager) RemoveService(id string) error {
 		unlock.Unlock()
 	})
 	if empty {
-		sm.serviceGroups.Delete(svc.GetMemberOf())
-		serviceGroups.Dec()
+		if sm.serviceGroups.Delete(svc.GetMemberOf()) {
+			serviceGroups.Dec()
+		}
 	}
 	bslog.Debug("removed service", slog.Any("service", svc))
 	healthcheck.DeleteMetrics(svc.GetMemberOf(), svc.GetID())
@@ -518,8 +522,9 @@ func (sm *ServicesManager) memberOfChanged(oldMemberOf, newMemberOf string, svc 
 	bslog.Debug("updated service group membership", slog.String("oldGroup", oldMemberOf), slog.String("newGroup", newMemberOf))
 
 	if empty {
-		sm.serviceGroups.Delete(oldMemberOf)
-		serviceGroups.Dec()
+		if sm.serviceGroups.Delete(oldMemberOf) {
+			serviceGroups.Dec()
+		}
 	}
 }
 
@@ -658,13 +663,13 @@ func (sm *ServicesManager) newServiceGroup(memberOf string) {
 
 // only called when we know it is safe to delete a group
 func (sm *ServicesManager) deleteGroup(memberOf string) {
-	sm.serviceGroups.Delete(memberOf)
+	if sm.serviceGroups.Delete(memberOf) {
+		serviceGroups.Dec()
+	}
 	err := sm.svcGroupRepo.Delete(memberOf)
 	if err != nil {
 		bslog.Error("failed to delete service group", slog.String("reason", err.Error()))
 	}
-
-	serviceGroups.Dec()
 }
 
 // creates a new scheduler, and starts its loop

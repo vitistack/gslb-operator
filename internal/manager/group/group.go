@@ -67,13 +67,14 @@ func (g *ServiceGroups) With(key string, fn func(ServiceGroup, GroupUnlocker)) b
 	return true
 }
 
-func (g *ServiceGroups) Delete(key string) {
+// Delete removes the group for key, returns true if a group was deleted
+func (g *ServiceGroups) Delete(key string) bool {
 	g.lock.Lock()
 	defer g.lock.Unlock()
 
 	lGroup, ok := g.groups[key]
 	if !ok {
-		return
+		return false
 	}
 
 	// need to fetch the lock to delete group
@@ -81,6 +82,7 @@ func (g *ServiceGroups) Delete(key string) {
 	lGroup.lock.Lock()
 	delete(g.groups, key)
 	lGroup.lock.Unlock()
+	return true
 }
 
 func (g *ServiceGroups) Create(key string, init func(ServiceGroup)) bool {
