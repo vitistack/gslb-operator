@@ -35,16 +35,14 @@ labels:
 selectorLabels:
   app: gslb-operator
   component: operator
+  env: unknown
 
 # This is for setting Kubernetes Annotations to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/annotations/
 podAnnotations: {}
 # This is for setting Kubernetes Labels to a Pod.
 # For more information checkout: https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/
-podLabels:
-  prometheus: "true"
-  metrics-enabled: "true"  
-  managed-by: "helm"
+podLabels: {}
 
 podSecurityContext:
   fsGroup: 2000
@@ -76,7 +74,7 @@ httpRoute:
   # HTTPRoute enabled.
   enabled: true
   # HTTPRoute annotations.
-  annotations: 
+  annotations:
     gatewayapi-operator.vitistack.io/enabled: "true"
 
   # Which Gateways this Route is attached to.
@@ -86,7 +84,7 @@ httpRoute:
       namespace: gateways
   # Hostnames matching HTTP header.
   hostnames: []
-  
+
   # List of rules and filters applied.
   rules:
     - matches:
@@ -207,8 +205,8 @@ vault:
 
 # External Secrets Operator configuration
 secretStore:
-  name: ""  # Name of the SecretStore resource (e.g., vault-backend)
-  kind: ""  # Kind of secret store (e.g., SecretStore, ClusterSecretStore)
+  name: "" # Name of the SecretStore resource (e.g., vault-backend)
+  kind: "" # Kind of secret store (e.g., SecretStore, ClusterSecretStore)
 
 api:
   test:

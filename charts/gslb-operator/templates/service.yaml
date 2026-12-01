@@ -7,6 +7,9 @@ metadata:
     {{- range $key, $value := .Values.labels }}
     {{ $key }}: {{ $value }}
     {{- end }}
+    {{- range $key, $value := .Values.selectorLabels }}
+    {{ $key }}: {{ $value }}
+    {{- end }}
 spec:
   type: {{ .Values.service.type }}
   {{- if or (eq .Values.service.type "NodePort") (eq .Values.service.type "LoadBalancer") }}
@@ -18,7 +21,6 @@ spec:
       protocol: TCP
       name: port
   selector:
-    labels:
     {{- range $key, $value := .Values.selectorLabels }}
     {{ $key }}: {{ $value }}
     {{- end }}

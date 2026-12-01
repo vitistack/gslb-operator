@@ -73,8 +73,8 @@ spec:
       volumes:
         - name: secrets
           secret:
-          secretName: {{ .Values.fullnameOverride }}-external-secret-{{ .Values.env | default "unknown" }}
-          optional: false
+            secretName: {{ .Values.fullnameOverride }}-external-secret-{{ .Values.env | default "unknown" }}
+            optional: {{ not .Values.vault.enable }}
         - name: config
           configMap:
             name: {{ .Values.fullnameOverride }}-config-{{ .Values.env | default "unknown" }}
