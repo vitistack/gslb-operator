@@ -350,23 +350,20 @@ func (sm *ServicesManager) RegisterService(serviceCfg model.GSLBConfig) (*servic
 
 // removes the service from its healthcheck queue
 func (sm *ServicesManager) RemoveService(id string) error {
-	sm.mutex.RLock()
+	sm.mutex.Lock()
+	defer sm.mutex.Unlock()
+
 	_, interval, svc := sm.scheduledServices.Search(id)
-	sm.mutex.RUnlock()
 	if svc == nil { // cannot remove something that does not exists
 		return ErrServiceNotFound
 	}
 
-	sm.mutex.Lock()
-	defer sm.mutex.Unlock()
-
 	sm.scheduledServices.Delete(id)
-	sm.schedulers[interval].RemoveService(svc) // remove the service from its scheduler
-
-	if err := sm.svcGroupRepo.DeleteMember(svc.GetMemberOf(), model.GSLBService{ID: id, MemberOf: svc.GetMemberOf()}); err != nil {
-		return fmt.Errorf("failed to delete servicegroup member: %s: %w", svc.GetID(), err)
+	if sm.schedulers[interval].RemoveService(svc) {
+		sm.cleanupInterval(interval)
 	}
 
+	// in-memory removal first: its reconcile mutates the persisted group, which DeleteMember may delete
 	var empty bool
 	sm.serviceGroups.With(svc.GetMemberOf(), func(sg group.ServiceGroup, unlock group.GroupUnlocker) {
 		empty = sg.RemoveMember(id)
@@ -376,6 +373,11 @@ func (sm *ServicesManager) RemoveService(id string) error {
 		sm.serviceGroups.Delete(svc.GetMemberOf())
 		serviceGroups.Dec()
 	}
+
+	if err := sm.svcGroupRepo.DeleteMember(svc.GetMemberOf(), model.GSLBService{ID: id, MemberOf: svc.GetMemberOf()}); err != nil {
+		return fmt.Errorf("failed to delete servicegroup member: %s: %w", svc.GetID(), err)
+	}
+
 	bslog.Debug("removed service", slog.Any("service", svc))
 	healthcheck.DeleteMetrics(svc.GetMemberOf(), svc.GetID())
 	events.Emit(&events.Event{ // publish delete event for service
@@ -541,7 +543,7 @@ func (sm *ServicesManager) handleServiceHealthChange(ctx context.Context) {
 // reconciles the current state of a group to reflect internal state of the manager
 // and external state
 func (sm *ServicesManager) reconcile(group group.ServiceGroup, view string) {
-    active := group.GetActive(view)
+	active := group.GetActive(view)
 
 	wasPreviouslyActive := false
 	if _, ok := group.SeededActive(view); ok {
@@ -549,25 +551,32 @@ func (sm *ServicesManager) reconcile(group group.ServiceGroup, view string) {
 		group.ClearSeed(view)
 	}
 
-    err := sm.svcGroupRepo.Mutate(group.Name(), func(g *model.GSLBServiceGroup) {
-        if g.Active == nil {
-            g.Active = make(map[string]string)
-        }
-        if active != nil {
-            g.Active[view] = active.GetID()
-        } else {
-            delete(g.Active, view)
-        }
-    })
-    if err != nil {
-        bslog.Error("failed to reconcile service-group", slog.String("reason", err.Error()), slog.Any("group", group))
-        return
-    }
+	err := sm.svcGroupRepo.Mutate(group.Name(), func(g *model.GSLBServiceGroup) {
+		if g.Active == nil {
+			g.Active = make(map[string]string)
+		}
+		if active != nil {
+			g.Active[view] = active.GetID()
+		} else {
+			delete(g.Active, view)
+		}
+	})
+	if err != nil {
+		bslog.Error("failed to reconcile service-group", slog.String("reason", err.Error()), slog.Any("group", group))
+		return
+	}
 
 	if active == nil {
-		if err := sm.dnsGate.Delete(group.ID()); err != nil {
+		if err := sm.dnsGate.Delete(group.ID(), view); err != nil {
 			bslog.Error("failed to reconcile gslb service-group",
 				slog.String("reason", fmt.Errorf("failed to delete DNS records: %w", err).Error()), slog.Any("group", group))
+			return
+		}
+
+		hasMembers := group.Members(view).Count() > 0
+		if !hasMembers {
+			bslog.Info("gslb service group view has no members, DNS record removed",
+				slog.String("service", group.Name()), slog.String("view", view))
 			return
 		}
 
@@ -780,6 +789,15 @@ func (sm *ServicesManager) ServiceHealthChangeCallback(event *service.HealthChan
 
 	if event.Err != nil {
 		bslog.Info("service unhealthy", slog.Any("service", event.Svc), slog.String("reason", event.Err.Error()))
+	}
+
+	// held for the whole update so RemoveService cannot interleave: events queued before a removal
+	// must not re-persist the member or promote it onto a scheduler that has since been deleted
+	sm.mutex.Lock()
+	defer sm.mutex.Unlock()
+	if _, _, registered := sm.scheduledServices.Search(event.Svc.GetID()); registered != event.Svc {
+		bslog.Debug("dropping health-change for removed service", slog.Any("service", event.Svc))
+		return
 	}
 
 	sm.serviceGroups.With(event.Svc.GetMemberOf(), func(sg group.ServiceGroup, unlock group.GroupUnlocker) {
