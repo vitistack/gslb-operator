@@ -350,15 +350,13 @@ func (sm *ServicesManager) RegisterService(serviceCfg model.GSLBConfig) (*servic
 
 // removes the service from its healthcheck queue
 func (sm *ServicesManager) RemoveService(id string) error {
-	sm.mutex.RLock()
+	sm.mutex.Lock()
+	defer sm.mutex.Unlock()
+
 	_, interval, svc := sm.scheduledServices.Search(id)
-	sm.mutex.RUnlock()
 	if svc == nil { // cannot remove something that does not exists
 		return ErrServiceNotFound
 	}
-
-	sm.mutex.Lock()
-	defer sm.mutex.Unlock()
 
 	sm.scheduledServices.Delete(id)
 	if sm.schedulers[interval].RemoveService(svc) {
