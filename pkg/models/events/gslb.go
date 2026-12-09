@@ -4,7 +4,8 @@ import (
 	"fmt"
 
 	"github.com/slack-go/slack"
-	"github.com/vitistack/gslb-operator/internal/model"
+	"github.com/vitistack/gslb-operator/pkg/events"
+	"github.com/vitistack/gslb-operator/pkg/models/service"
 )
 
 type GSLBServiceEvent interface {
@@ -13,7 +14,11 @@ type GSLBServiceEvent interface {
 
 // gslb:service:up
 type GSLBServiceUpEvent struct {
-	NewActive model.GSLBService
+	NewActive service.GSLBService
+}
+
+func (e GSLBServiceUpEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
 }
 
 func (e GSLBServiceUpEvent) GetMemberOf() string {
@@ -36,6 +41,10 @@ type GSLBServiceDownEvent struct {
 	MemberOf string
 }
 
+func (e GSLBServiceDownEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
+}
+
 func (e GSLBServiceDownEvent) GetMemberOf() string {
 	return e.MemberOf
 }
@@ -53,8 +62,12 @@ func (e GSLBServiceDownEvent) SlackValue() slack.MsgOption {
 // gslb:failover
 type GSLBServiceFailoverEvent struct {
 	MemberOf   string
-	LastActive model.GSLBService
-	NewActive  model.GSLBService
+	LastActive service.GSLBService
+	NewActive  service.GSLBService
+}
+
+func (e GSLBServiceFailoverEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
 }
 
 func (e GSLBServiceFailoverEvent) GetMemberOf() string {
@@ -83,7 +96,11 @@ func (e GSLBServiceFailoverEvent) SlackValue() slack.MsgOption {
 
 // gslb:service:member:healthchange
 type GSLBServiceMemberHealthChangeEvent struct {
-	Member model.GSLBService
+	Member service.GSLBService
+}
+
+func (e GSLBServiceMemberHealthChangeEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
 }
 
 func (e GSLBServiceMemberHealthChangeEvent) GetMemberOf() string {
@@ -108,7 +125,11 @@ func (e GSLBServiceMemberHealthChangeEvent) SlackValue() slack.MsgOption {
 // gslb:service:member:add
 type GSLBServiceMemberAddEvent struct {
 	Service   string
-	NewMember model.GSLBService
+	NewMember service.GSLBService
+}
+
+func (e GSLBServiceMemberAddEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
 }
 
 func (e GSLBServiceMemberAddEvent) GetMemberOf() string {
@@ -129,7 +150,11 @@ func (e GSLBServiceMemberAddEvent) SlackValue() slack.MsgOption {
 // gslb:service:member:remove
 type GSLBServiceMemberRemoveEvent struct {
 	Service string
-	Removed model.GSLBService
+	Removed service.GSLBService
+}
+
+func (e GSLBServiceMemberRemoveEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
 }
 
 func (e GSLBServiceMemberRemoveEvent) GetMemberOf() string {
@@ -149,7 +174,15 @@ func (e GSLBServiceMemberRemoveEvent) SlackValue() slack.MsgOption {
 
 // gslb:config:create
 type GSLBConfigCreateEvent struct {
-	Config model.GSLBConfig
+	Config service.GSLBConfig
+}
+
+func (e GSLBConfigCreateEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
+}
+
+func (e GSLBConfigCreateEvent) GetMemberOf() string {
+	return e.Config.MemberOf
 }
 
 func (e GSLBConfigCreateEvent) SlackValue() slack.MsgOption {
@@ -161,8 +194,16 @@ func (e GSLBConfigCreateEvent) SlackValue() slack.MsgOption {
 
 // gslb:config:update
 type GSLBConfigUpdateEvent struct {
-	LastConfig    model.GSLBConfig
-	CurrentConfig model.GSLBConfig
+	LastConfig    service.GSLBConfig
+	CurrentConfig service.GSLBConfig
+}
+
+func (e GSLBConfigUpdateEvent) Labels() events.Labels {
+	return events.Labels{}.With(LabelMemberOf, e.GetMemberOf())
+}
+
+func (e GSLBConfigUpdateEvent) GetMemberOf() string {
+	return e.CurrentConfig.MemberOf
 }
 
 func (e GSLBConfigUpdateEvent) SlackValue() slack.MsgOption {
@@ -187,7 +228,17 @@ func (e GSLBConfigUpdateEvent) SlackValue() slack.MsgOption {
 
 // gslb:config:delete
 type GSLBConfigDeleteEvent struct {
-	LastConfig model.GSLBConfig
+	LastConfig service.GSLBConfig
+}
+
+func (e GSLBConfigDeleteEvent) Labels() events.Labels {
+	return events.Labels{
+		LabelMemberOf: {e.LastConfig.MemberOf},
+	}.With(LabelMemberOf, e.GetMemberOf())
+}
+
+func (e GSLBConfigDeleteEvent) GetMemberOf() string {
+	return e.LastConfig.MemberOf
 }
 
 func (e GSLBConfigDeleteEvent) SlackValue() slack.MsgOption {
@@ -197,7 +248,7 @@ func (e GSLBConfigDeleteEvent) SlackValue() slack.MsgOption {
 	)
 }
 
-func configFields(c model.GSLBConfig) *slack.SectionBlock {
+func configFields(c service.GSLBConfig) *slack.SectionBlock {
 	field := func(title, value string) *slack.TextBlockObject {
 		return slack.NewTextBlockObject(slack.MarkdownType, "*"+title+":*\n"+value, false, false)
 	}
@@ -214,7 +265,7 @@ func configFields(c model.GSLBConfig) *slack.SectionBlock {
 	}, nil)
 }
 
-func serviceFields(s model.GSLBService) *slack.SectionBlock {
+func serviceFields(s service.GSLBService) *slack.SectionBlock {
 	field := func(title, value string) *slack.TextBlockObject {
 		return slack.NewTextBlockObject(slack.MarkdownType, "*"+title+":*\n"+value, false, false)
 	}

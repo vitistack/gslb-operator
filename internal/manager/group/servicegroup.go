@@ -10,7 +10,7 @@ import (
 
 	"github.com/vitistack/gslb-operator/internal/config"
 	"github.com/vitistack/gslb-operator/internal/model"
-	domainEvents "github.com/vitistack/gslb-operator/internal/model/events"
+	domainEvents "github.com/vitistack/gslb-operator/pkg/models/events"
 	"github.com/vitistack/gslb-operator/internal/service"
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
 	"github.com/vitistack/gslb-operator/pkg/events"

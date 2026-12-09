@@ -1,4 +1,4 @@
-package model
+package service
 
 import (
 	"encoding/json"
@@ -6,7 +6,6 @@ import (
 	"uuid"
 
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
-	"github.com/vitistack/gslb-operator/pkg/models/service"
 	"github.com/vitistack/gslb-operator/pkg/models/spoofs"
 )
 
@@ -79,8 +78,8 @@ type GSLBService struct {
 	FailureCount int        `json:"failureCount"`
 }
 
-func (g *GSLBService) GSLBServiceMemberStatus() service.ShortGSLBServiceMemberStatus {
-	return service.ShortGSLBServiceMemberStatus{
+func (g *GSLBService) GSLBServiceMemberStatus() ShortGSLBServiceMemberStatus {
+	return ShortGSLBServiceMemberStatus{
 		ID:      g.ID,
 		Site:    g.Datacenter,
 		Healthy: g.IsHealthy,

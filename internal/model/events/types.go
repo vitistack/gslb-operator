@@ -44,5 +44,6 @@ const (
 	EventTypeDNS events.EventType = "dns"
 
 	EventTypeDNSZoneTransfer       events.EventType = "dns:zonetransfer"
+	EventTypeDNSZoneTransferError  events.EventType = "dns:zonetransfer:error"
 	EventTypeDNSZoneTransferFailed events.EventType = "dns:zonetransfer:failed"
 )

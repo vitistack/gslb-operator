@@ -13,7 +13,7 @@ import (
 	"github.com/vitistack/gslb-operator/internal/dns/update"
 	dnsviews "github.com/vitistack/gslb-operator/internal/dns/views"
 	"github.com/vitistack/gslb-operator/internal/model"
-	domainEvents "github.com/vitistack/gslb-operator/internal/model/events"
+	domainEvents "github.com/vitistack/gslb-operator/pkg/models/events"
 	repo "github.com/vitistack/gslb-operator/internal/repositories/spoof"
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
 	"github.com/vitistack/gslb-operator/pkg/bslog"

@@ -14,9 +14,11 @@ import (
 	"github.com/vitistack/gslb-operator/internal/dns/update"
 	"github.com/vitistack/gslb-operator/internal/manager"
 	"github.com/vitistack/gslb-operator/internal/model"
+	domainEvents "github.com/vitistack/gslb-operator/internal/model/events"
 	"github.com/vitistack/gslb-operator/internal/service"
 	"github.com/vitistack/gslb-operator/pkg/auth/authc"
 	"github.com/vitistack/gslb-operator/pkg/bslog"
+	"github.com/vitistack/gslb-operator/pkg/events"
 )
 
 type OwnershipClaimer interface {
@@ -318,6 +320,22 @@ func (h *Handler) configRecordExist(name string) bool {
 		slog.String("server", server),
 		slog.Int("answer_count", len(resp.Answer)),
 	)
+
+	exists := len(resp.Answer) > 0
+	if exists {
+		events.Emit(&events.Event{
+			Type: domainEvents.EventTypeDNSZoneTransferError,
+			Payload: domainEvents.DNSZoneTransferErrorEvent{
+				Server:    server,
+				Zone:      config.GSLB().Zone(),
+				Record:    recordName,
+				ServiceID: name,
+				Reason:    "record missing from AXFR but present on direct query",
+			},
+			ID:        events.ID(domainEvents.EventTypeDNSZoneTransferError, name),
+			Timestamp: time.Now(),
+		})
+	}
 
 	return len(resp.Answer) > 0
 }
