@@ -10,8 +10,7 @@ import (
 
 	"github.com/vitistack/gslb-operator/internal/config"
 	"github.com/vitistack/gslb-operator/internal/dns"
-	"github.com/vitistack/gslb-operator/internal/model"
-	domainEvents "github.com/vitistack/gslb-operator/internal/model/events"
+	domainEvents "github.com/vitistack/gslb-operator/pkg/models/events"
 	"github.com/vitistack/gslb-operator/internal/repositories/servicegroup"
 	"github.com/vitistack/gslb-operator/internal/repositories/status"
 	"github.com/vitistack/gslb-operator/pkg/bslog"
@@ -106,7 +105,7 @@ func (s *StatusBroker) coldStart() {
 	groups, finish := s.serviceGroupRepo.ReadAll()
 
 	groups.Each(
-		func(group model.GSLBServiceGroup) {
+		func(group serviceModels.GSLBServiceGroup) {
 			var memberOf string
 			for _, member := range group.Members {
 				memberOf = member.MemberOf

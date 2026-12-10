@@ -1,7 +1,7 @@
 package spoofs
 
 import (
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 	"github.com/vitistack/gslb-operator/internal/repositories/servicegroup"
 	"github.com/vitistack/gslb-operator/internal/repositories/spoof"
 	"github.com/vitistack/gslb-operator/pkg/models/spoofs"

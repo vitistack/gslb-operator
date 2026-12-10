@@ -178,10 +178,10 @@ func (s *server) Reconcile(gslbSpoofs iter.Iterator[spoofs.Spoof], finish func()
 	defer func() {
 		if err != nil { // reads named returned err value
 			events.Emit(&events.Event{
-				Type:      domainEvents.EventTypeDNSDISTServerOutOfSync,
-				Payload:   domainEvents.DNSDistServerOutOfSyncEvent{},
+				Type:      domainEvents.EventTypeDNSDISTSyncOutOfSync,
+				Payload:   domainEvents.DNSDistOutOfSyncEvent{},
 				Timestamp: time.Now(),
-				ID:        events.ID(domainEvents.EventTypeDNSDISTServerOutOfSync, s.name),
+				ID:        events.ID(domainEvents.EventTypeDNSDISTSyncOutOfSync, s.name),
 			})
 		}
 	}()

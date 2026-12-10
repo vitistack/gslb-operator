@@ -1,4 +1,5 @@
 package events
+/*
 
 import (
 	"encoding/json"
@@ -142,3 +143,4 @@ func (d *DNSDistServerOutOfSyncEventOptions) Filter() events.EventFilter {
 		return d.matches()
 	}
 }
+*/

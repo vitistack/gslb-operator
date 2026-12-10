@@ -3,7 +3,7 @@ package services
 import (
 	"context"
 
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 	"github.com/vitistack/gslb-operator/pkg/clients/gslb/services/members"
 	"github.com/vitistack/gslb-operator/pkg/clients/gslb/services/override"
 	"github.com/vitistack/gslb-operator/pkg/clients/gslb/services/spoofs"

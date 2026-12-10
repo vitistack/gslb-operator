@@ -11,7 +11,7 @@ import (
 	"github.com/vitistack/gslb-operator/internal/checks"
 	"github.com/vitistack/gslb-operator/internal/config"
 	dnsviews "github.com/vitistack/gslb-operator/internal/dns/views"
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
 	"github.com/vitistack/gslb-operator/internal/utils/timesutil"
 )

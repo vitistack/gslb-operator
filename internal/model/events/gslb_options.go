@@ -1,55 +1,51 @@
 package events
 
-import (
-	"encoding/json"
-	"slices"
-
-	"github.com/vitistack/gslb-operator/pkg/events"
-)
-
 func init() {
-	// registering each event type to resolve its event options on the fly when filtering events for emit
-	events.Register(EventTypeGSLB, func() events.FilterOption {
-		return &GSLBEventOptions{}
-	})
-	events.Register(EventTypeGSLBService, func() events.FilterOption {
-		return &GSLBServiceEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceUp, func() events.FilterOption {
-		return &GSLBServiceUpEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceDown, func() events.FilterOption {
-		return &GSLBServiceDownEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceFailover, func() events.FilterOption {
-		return &GSLBServiceFailoverEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceMember, func() events.FilterOption {
-		return &GSLBServiceMemberEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceMemberHealthChange, func() events.FilterOption {
-		return &GSLBServiceMemberHealthChangeEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceMemberAdd, func() events.FilterOption {
-		return &GSLBServiceMemberAddEventOptions{}
-	})
-	events.Register(EventTypeGSLBServiceMemberRemove, func() events.FilterOption {
-		return &GSLBServiceMemberRemoveEventOptions{}
-	})
-	events.Register(EventTypeGSLBConfig, func() events.FilterOption {
-		return &GSLBConfigEventOptions{}
-	})
-	events.Register(EventTypeGSLBConfigCreate, func() events.FilterOption {
-		return &GSLBConfigCreateEventOptions{}
-	})
-	events.Register(EventTypeGSLBConfigUpdate, func() events.FilterOption {
-		return &GSLBConfigUpdateEventOptions{}
-	})
-	events.Register(EventTypeGSLBConfigDelete, func() events.FilterOption {
-		return &GSLBConfigDeleteEventOptions{}
-	})
+	/*
+		// registering each event type to resolve its event options on the fly when filtering events for emit
+		events.Register(EventTypeGSLB, func() events.FilterOption {
+			return &GSLBEventOptions{}
+		})
+		events.Register(EventTypeGSLBService, func() events.FilterOption {
+			return &GSLBServiceEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceUp, func() events.FilterOption {
+			return &GSLBServiceUpEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceDown, func() events.FilterOption {
+			return &GSLBServiceDownEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceFailover, func() events.FilterOption {
+			return &GSLBServiceFailoverEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceMember, func() events.FilterOption {
+			return &GSLBServiceMemberEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceMemberHealthChange, func() events.FilterOption {
+			return &GSLBServiceMemberHealthChangeEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceMemberAdd, func() events.FilterOption {
+			return &GSLBServiceMemberAddEventOptions{}
+		})
+		events.Register(EventTypeGSLBServiceMemberRemove, func() events.FilterOption {
+			return &GSLBServiceMemberRemoveEventOptions{}
+		})
+		events.Register(EventTypeGSLBConfig, func() events.FilterOption {
+			return &GSLBConfigEventOptions{}
+		})
+		events.Register(EventTypeGSLBConfigCreate, func() events.FilterOption {
+			return &GSLBConfigCreateEventOptions{}
+		})
+		events.Register(EventTypeGSLBConfigUpdate, func() events.FilterOption {
+			return &GSLBConfigUpdateEventOptions{}
+		})
+		events.Register(EventTypeGSLBConfigDelete, func() events.FilterOption {
+			return &GSLBConfigDeleteEventOptions{}
+		})
+	*/
 }
 
+/*
 type GSLBWebhookOptions struct {
 	MemberOfs []string `json:"memberOfs"`
 }
@@ -260,3 +256,4 @@ func (g *GSLBConfigDeleteEventOptions) Filter() events.EventFilter {
 		return g.matches(body.LastConfig.MemberOf)
 	}
 }
+*/

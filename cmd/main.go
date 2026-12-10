@@ -17,7 +17,6 @@ import (
 	"github.com/vitistack/gslb-operator/internal/dns"
 	"github.com/vitistack/gslb-operator/internal/dns/update/dnsdist"
 	"github.com/vitistack/gslb-operator/internal/manager"
-	"github.com/vitistack/gslb-operator/internal/model"
 	"github.com/vitistack/gslb-operator/internal/repositories/servicegroup"
 	"github.com/vitistack/gslb-operator/internal/repositories/status"
 	"github.com/vitistack/gslb-operator/pkg/auth/authc"
@@ -51,7 +50,7 @@ func main() {
 		bslog.Fatal("failed to establish valkey connection", slog.String("reason", err.Error()))
 	}
 
-	servicesStore, err := valkeyStore.NewStore[model.GSLBServiceGroup](valkeyClient, "gslb:services:groups", time.Second*30)
+	servicesStore, err := valkeyStore.NewStore[serviceModels.GSLBServiceGroup](valkeyClient, "gslb:services:groups", time.Second*30)
 	if err != nil {
 		bslog.Fatal("failed to create valkey store for gslb service groups", slog.String("reason", err.Error()))
 	}

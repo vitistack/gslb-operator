@@ -2,7 +2,7 @@ package routes
 
 import (
 	"github.com/vitistack/gslb-operator/internal/manager"
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 	"github.com/vitistack/gslb-operator/internal/repositories/status"
 	"github.com/vitistack/gslb-operator/pkg/auth/authc"
 	"github.com/vitistack/gslb-operator/pkg/auth/authz"

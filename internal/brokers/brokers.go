@@ -11,10 +11,10 @@ import (
 	webhooks_broker "github.com/vitistack/gslb-operator/internal/brokers/webhooks"
 	"github.com/vitistack/gslb-operator/internal/config"
 	"github.com/vitistack/gslb-operator/internal/dns"
-	"github.com/vitistack/gslb-operator/internal/model"
 	"github.com/vitistack/gslb-operator/internal/repositories/servicegroup"
 	"github.com/vitistack/gslb-operator/internal/repositories/status"
 	"github.com/vitistack/gslb-operator/pkg/bslog"
+	model "github.com/vitistack/gslb-operator/pkg/models/events"
 	"github.com/vitistack/gslb-operator/pkg/mq/rabbitmq/connection"
 	valkeyStore "github.com/vitistack/gslb-operator/pkg/persistence/store/valkey"
 )
@@ -33,7 +33,7 @@ func Init(ctx context.Context, client valkey.Client, statusRepo *status.StatusRe
 
 		if config.Webhooks().Enabled() {
 			bslog.Debug("webhooks enabled: initializing webhooks broker")
-			webhooksStore, err := valkeyStore.NewStore[model.WebHook](client, "gslb:webhooks", time.Minute*30)
+			webhooksStore, err := valkeyStore.NewStore[model.Webhook](client, "gslb:webhooks", time.Minute*30)
 			if err != nil {
 				bslog.Fatal("failed to create valkey store for gslb webhooks", slog.String("reason", err.Error()))
 			}

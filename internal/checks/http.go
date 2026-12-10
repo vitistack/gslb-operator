@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/vitistack/gslb-operator/internal/config"
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 )
 
 type HTTPChecker struct {

@@ -5,8 +5,8 @@ import (
 
 	"github.com/slack-go/slack"
 	"github.com/vitistack/gslb-operator/internal/config"
-	"github.com/vitistack/gslb-operator/internal/model"
 	"github.com/vitistack/gslb-operator/pkg/events"
+	model "github.com/vitistack/gslb-operator/pkg/models/events"
 )
 
 type SlackNotification interface {
@@ -26,7 +26,7 @@ func NewSlackNotifier() *SlackNotifier {
 	}
 }
 
-func (s *SlackNotifier) Publish(e *events.Event, wh model.WebHook) error {
+func (s *SlackNotifier) Publish(e *events.Event, wh model.Webhook) error {
 	notification, ok := e.Payload.(SlackNotification)
 	if !ok {
 		return fmt.Errorf("event payload is not of type SlackNotification")

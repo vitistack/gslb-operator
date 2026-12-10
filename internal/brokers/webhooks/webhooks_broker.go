@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/vitistack/gslb-operator/internal/config"
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/events"
 	"github.com/vitistack/gslb-operator/internal/repositories/webhooks"
 	"github.com/vitistack/gslb-operator/pkg/bslog"
 	"github.com/vitistack/gslb-operator/pkg/events"
@@ -17,17 +17,17 @@ import (
 )
 
 type WebhooksBroker struct {
-	client mq.MessageBroker[model.WebHook]
+	client mq.MessageBroker[model.Webhook]
 	repo   *webhooks.WebHooksRepo
 }
 
-func Init(ctx context.Context, store persistence.Store[model.WebHook]) {
+func Init(ctx context.Context, store persistence.Store[model.Webhook]) {
 	if config.Webhooks().Enabled() {
 		New(ctx, store).Subscribe(ctx)
 	}
 }
 
-func New(ctx context.Context, store persistence.Store[model.WebHook]) *WebhooksBroker {
+func New(ctx context.Context, store persistence.Store[model.Webhook]) *WebhooksBroker {
 	mqCfg := config.MQ()
 	var amqpUrlPrefix string
 
@@ -49,15 +49,15 @@ func New(ctx context.Context, store persistence.Store[model.WebHook]) *WebhooksB
 				mqCfg.Pass(),
 				mqCfg.Endpoint(),
 			),
-			rabbitmq.WithExchange[model.WebHook]("ex.gslb.webhooks-registration"),
-			rabbitmq.WithQueue[model.WebHook](fmt.Sprintf("q.gslb.webhooks-registration.%s", config.GSLB().Site())),
-			rabbitmq.WithFanout[model.WebHook](),
-			rabbitmq.WithConsumerTag[model.WebHook](fmt.Sprintf("gslb-operator-%s", config.GSLB().Site())),
-			//rabbitmq.WithRetryConnectionBackOff[model.WebHook](time.Second*10),
+			rabbitmq.WithExchange[model.Webhook]("ex.gslb.webhooks-registration"),
+			rabbitmq.WithQueue[model.Webhook](fmt.Sprintf("q.gslb.webhooks-registration.%s", config.GSLB().Site())),
+			rabbitmq.WithFanout[model.Webhook](),
+			rabbitmq.WithConsumerTag[model.Webhook](fmt.Sprintf("gslb-operator-%s", config.GSLB().Site())),
+			//rabbitmq.WithRetryConnectionBackOff[model.Webhook](time.Second*10),
 		),
 	}
 	webhooks, finish := broker.repo.ReadAll()
-	for webhook := range webhooks.Filter(func(wh model.WebHook) bool { return wh.ID != "" }) {
+	for webhook := range webhooks.Filter(func(wh model.Webhook) bool { return wh.ID != "" }) {
 		if err := Dispatch(webhook); err != nil {
 			bslog.Error(
 				"failed to dispatch stored webhook",
@@ -106,7 +106,7 @@ func (w *WebhooksBroker) Subscribe(ctx context.Context) {
 }
 
 // handler function for webhooks registration
-func (w *WebhooksBroker) handle(ctx context.Context, wh model.WebHook) error {
+func (w *WebhooksBroker) handle(ctx context.Context, wh model.Webhook) error {
 	bslog.Debug("received webhook new webhook", slog.Any("webhook", wh))
 
 	err := Dispatch(wh)

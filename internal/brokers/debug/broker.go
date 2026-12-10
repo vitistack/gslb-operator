@@ -3,8 +3,7 @@ package debug_broker
 import (
 	"log/slog"
 
-	"github.com/vitistack/gslb-operator/internal/model"
-	domainEvents "github.com/vitistack/gslb-operator/internal/model/events"
+	model "github.com/vitistack/gslb-operator/pkg/models/events"
 	"github.com/vitistack/gslb-operator/internal/model/events/notifications"
 	"github.com/vitistack/gslb-operator/pkg/bslog"
 	"github.com/vitistack/gslb-operator/pkg/events"
@@ -20,13 +19,13 @@ func New() *EventLogger {
 
 func Init() {
 	logger := New()
-	events.On(domainEvents.EventTypeDNS, logger)
-	events.On(domainEvents.EventTypeDNSDIST, logger)
-	events.On(domainEvents.EventTypeGSLB, logger)
+	events.On(model.EventTypeDNS, logger)
+	events.On(model.EventTypeDNSDIST, logger)
+	events.On(model.EventTypeGSLB, logger)
 }
 
 func (l *EventLogger) Handle(e *events.Event) {
-	if err := l.notifier.Publish(e, model.WebHook{}); err != nil {
+	if err := l.notifier.Publish(e, model.Webhook{}); err != nil {
 		bslog.Error("failed to log event", slog.String("reason", err.Error()))
 	}
 }

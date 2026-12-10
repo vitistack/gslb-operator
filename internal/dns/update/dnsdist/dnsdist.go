@@ -12,7 +12,7 @@ import (
 	"github.com/vitistack/gslb-operator/internal/config"
 	"github.com/vitistack/gslb-operator/internal/dns/update"
 	dnsviews "github.com/vitistack/gslb-operator/internal/dns/views"
-	"github.com/vitistack/gslb-operator/internal/model"
+	model "github.com/vitistack/gslb-operator/pkg/models/service"
 	domainEvents "github.com/vitistack/gslb-operator/pkg/models/events"
 	repo "github.com/vitistack/gslb-operator/internal/repositories/spoof"
 	"github.com/vitistack/gslb-operator/internal/utils/ip"
@@ -134,7 +134,7 @@ func (d *DNSDISTUpdater) Delete(id string, views ...string) error {
 		if updateErr, ok := errors.AsType[update.UpdateError](err); ok {
 			events.Emit(&events.Event{
 				Type:      domainEvents.EventTypeDNSDISTSpoofDeleteFailed,
-				Payload:   domainEvents.DNSDistSpoofDeleteFailedEvent{Server: updateErr.Server, ID: id},
+				Payload:   domainEvents.DNSDistSpoofDeleteFailedEvent{Server: updateErr.Server},
 				Timestamp: time.Now(),
 				ID:        events.ID(domainEvents.EventTypeDNSDISTSpoofDeleteFailed, updateErr.Server),
 			})

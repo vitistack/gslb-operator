@@ -4,12 +4,12 @@ import (
 	"fmt"
 
 	"github.com/vitistack/gslb-operator/internal/config"
-	"github.com/vitistack/gslb-operator/internal/model"
 	"github.com/vitistack/gslb-operator/pkg/events"
+	model "github.com/vitistack/gslb-operator/pkg/models/events"
 )
 
 type Notifier interface {
-	Publish(*events.Event, model.WebHook) error
+	Publish(*events.Event, model.Webhook) error
 }
 
 func NewNotifier(format string) (Notifier, error) {

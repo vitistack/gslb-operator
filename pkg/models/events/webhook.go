@@ -3,7 +3,7 @@ package events
 import "github.com/vitistack/gslb-operator/pkg/events"
 
 type Webhook struct {
-	ID           *string        `json:"id,omitempty"`
+	ID           string        `json:"id,omitempty"`
 	URL          *string        `json:"url,omitempty"`
 	Options      WebhookOptions `json:"options"`
 	Subscription Subscription   `json:"subscription"`
