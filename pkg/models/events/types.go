@@ -25,20 +25,20 @@ const (
 
 // DNSDIST event types
 const (
-    EventTypeDNSDIST events.EventType = "dnsdist"
+	EventTypeDNSDIST events.EventType = "dnsdist"
 
-    EventTypeDNSDISTSpoof             events.EventType = "dnsdist:spoof"
-    EventTypeDNSDISTSpoofCreateFailed events.EventType = "dnsdist:spoof:create_failed"
-    EventTypeDNSDISTSpoofDeleteFailed events.EventType = "dnsdist:spoof:delete_failed"
+	EventTypeDNSDISTSpoof             events.EventType = "dnsdist:spoof"
+	EventTypeDNSDISTSpoofCreateFailed events.EventType = "dnsdist:spoof:create_failed"
+	EventTypeDNSDISTSpoofDeleteFailed events.EventType = "dnsdist:spoof:delete_failed"
 
-    EventTypeDNSDISTSync           events.EventType = "dnsdist:sync"
-    EventTypeDNSDISTSyncFailed     events.EventType = "dnsdist:sync:failed"
-    EventTypeDNSDISTSyncOutOfSync  events.EventType = "dnsdist:sync:out-of-sync"
-    EventTypeDNSDISTSyncReconciled events.EventType = "dnsdist:sync:reconciled"
+	EventTypeDNSDISTSync           events.EventType = "dnsdist:sync"
+	EventTypeDNSDISTSyncFailed     events.EventType = "dnsdist:sync:failed"
+	EventTypeDNSDISTSyncOutOfSync  events.EventType = "dnsdist:sync:out-of-sync"
+	EventTypeDNSDISTSyncReconciled events.EventType = "dnsdist:sync:reconciled"
 
-    EventTypeDNSDISTServer     events.EventType = "dnsdist:server"
-    EventTypeDNSDISTServerDown events.EventType = "dnsdist:server:down"
-    EventTypeDNSDISTServerUp   events.EventType = "dnsdist:server:up"
+	EventTypeDNSDISTServer     events.EventType = "dnsdist:server"
+	EventTypeDNSDISTServerDown events.EventType = "dnsdist:server:down"
+	EventTypeDNSDISTServerUp   events.EventType = "dnsdist:server:up"
 )
 
 // DNS - specific event types
@@ -48,4 +48,11 @@ const (
 	EventTypeDNSZoneTransfer       events.EventType = "dns:zonetransfer"
 	EventTypeDNSZoneTransferError  events.EventType = "dns:zonetransfer:error"
 	EventTypeDNSZoneTransferFailed events.EventType = "dns:zonetransfer:failed"
+)
+
+const (
+	EventTypeMQ               events.EventType = "mq"
+	EventTypeMQConnection     events.EventType = "mq:connection"
+	EventTypeMQConnectionUp   events.EventType = "mq:connection:up"
+	EventTypeMQConnectionDown events.EventType = "mq:connection:down"
 )
